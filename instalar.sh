@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 # Instala o kit pessoal do Claude Code (settings, hooks, skills, plugins).
-# Uso: ./instalar.sh [--sem-plugins] [--sem-semaforo]
+# Uso: ./instalar.sh [--sem-plugins] [--sem-semaforo] [--semaforo-wsl]
 set -euo pipefail
 
 KIT=$(cd "$(dirname "$0")" && pwd)
 CLAUDE_DIR="$HOME/.claude"
 BACKUP="$CLAUDE_DIR/backup-all-include-$(date +%Y%m%d-%H%M%S)"
-PLUGINS=1; SEMAFORO=1
+PLUGINS=1; SEMAFORO=0; SEM_PLUGIN_SEMAFORO=0
 for a in "$@"; do
   case "$a" in
     --sem-plugins)  PLUGINS=0 ;;
-    --sem-semaforo) SEMAFORO=0 ;;
+    --sem-semaforo) SEM_PLUGIN_SEMAFORO=1 ;;
+    --semaforo-wsl) SEMAFORO=1 ;;  # hooks antigos, só WSL; o plugin semaforo já cobre Mac/Linux/WSL
     -h|--help) sed -n '2,3p' "$0"; exit 0 ;;
     *) echo "Opção desconhecida: $a" >&2; exit 1 ;;
   esac
@@ -36,7 +37,7 @@ if [ "$SEMAFORO" = 1 ] && grep -qi microsoft /proc/version 2>/dev/null && comman
   ok "Semáforo instalado em $SEM_DIR"
 else
   SEMAFORO=0
-  aviso "Semáforo ignorado (só funciona no WSL com Windows)."
+  [ "$SEMAFORO" = 1 ] && aviso "Semáforo WSL ignorado (fora do WSL)." || true
 fi
 
 # ---------- hook anti co-autoria ----------
@@ -49,6 +50,12 @@ ok "Hook que bloqueia Co-Authored-By instalado"
 novo=$(sed "s#__HOME__#$HOME#g" "$KIT/config/settings.json")
 if [ "$SEMAFORO" = 0 ]; then
   novo=$(jq '.hooks |= (with_entries(.value |= map(select(any(.hooks[]; .command|contains("/semaforo/"))|not))) | with_entries(select(.value|length>0)))' <<<"$novo")
+fi
+[ "$SEM_PLUGIN_SEMAFORO" = 1 ] && novo=$(jq 'del(.enabledPlugins["semaforo@semaforo"])' <<<"$novo")
+# hook do rtk só se o rtk existir (https://github.com/rtk-ai/rtk)
+if ! command -v rtk >/dev/null; then
+  novo=$(jq '.hooks.PreToolUse |= map(select(any(.hooks[]; .command=="rtk hook claude")|not))' <<<"$novo")
+  aviso "rtk não encontrado: hook do rtk não aplicado (instale o rtk e rode de novo)."
 fi
 if [ -f "$CLAUDE_DIR/settings.json" ]; then
   guardar "$CLAUDE_DIR/settings.json"
@@ -68,7 +75,18 @@ else
 fi
 ok "settings.local.json aplicado"
 
+# ---------- status line, temas, RTK.md ----------
+cp "$KIT/config/statusline-command.sh" "$CLAUDE_DIR/" && chmod +x "$CLAUDE_DIR/statusline-command.sh"
+mkdir -p "$CLAUDE_DIR/themes" && cp "$KIT/config/themes/"*.json "$CLAUDE_DIR/themes/"
+ok "Status line (barra de contexto) e temas custom (bruce-wayne, theminha-dos-guri)"
+
 # ---------- CLAUDE.md global ----------
+if command -v rtk >/dev/null && ! grep -qs '@RTK.md' "$CLAUDE_DIR/CLAUDE.md"; then
+  cp "$KIT/config/RTK.md" "$CLAUDE_DIR/"
+  guardar "$CLAUDE_DIR/CLAUDE.md"
+  { echo '@RTK.md'; echo; cat "$CLAUDE_DIR/CLAUDE.md" 2>/dev/null; } > "$CLAUDE_DIR/CLAUDE.md.tmp" && mv "$CLAUDE_DIR/CLAUDE.md.tmp" "$CLAUDE_DIR/CLAUDE.md"
+  ok "RTK.md importado no CLAUDE.md"
+fi
 if [ -f "$CLAUDE_DIR/CLAUDE.md" ] && grep -q 'Esforço proporcional' "$CLAUDE_DIR/CLAUDE.md"; then
   ok "CLAUDE.md já tem as regras do kit"
 else
@@ -77,25 +95,32 @@ else
   ok "CLAUDE.md global com regras pessoais"
 fi
 
-# ---------- skills (pstack) ----------
+# ---------- skills ----------
+# pstack vem pelo plugin pstack@pstack-claude; a cópia em skills/ só entra sem plugins (evita skill duplicada).
+# skills-extras/ = skills avulsas (npx skills: addyosmani, mattpocock, vercel, visant, taste...).
 mkdir -p "$CLAUDE_DIR/skills"
-for s in "$KIT/skills/"*/; do
+for s in "$KIT/skills/"*/ "$KIT/skills-extras/"*/; do
   n=$(basename "$s")
+  [ "$PLUGINS" = 1 ] && [[ "$s" == "$KIT/skills/"* ]] && [ "$n" != make-bot-ui ] && continue
   [ -e "$CLAUDE_DIR/skills/$n" ] && { mkdir -p "$BACKUP/skills"; cp -r "$CLAUDE_DIR/skills/$n" "$BACKUP/skills/"; rm -rf "$CLAUDE_DIR/skills/$n"; }
   cp -r "$s" "$CLAUDE_DIR/skills/$n"
 done
 [ -f "$HOME/.agents/pstack-models.md" ] || cp "$KIT/agents/pstack-models.md" "$HOME/.agents/"
 [ -f "$CLAUDE_DIR/pstack-models.md" ] || cp "$KIT/agents/pstack-models.md" "$CLAUDE_DIR/"
 [ -f "$HOME/.agents/.skill-lock.json" ] || cp "$KIT/agents/.skill-lock.json" "$HOME/.agents/"
-ok "$(ls "$KIT/skills" | wc -l) skills do pstack instaladas"
+[ -d "$CLAUDE_DIR/skills/motionmaxxing" ] || git clone -q https://github.com/Tejashmakwana/motionmaxxing "$CLAUDE_DIR/skills/motionmaxxing" || aviso "motionmaxxing: clone falhou"
+ok "$(ls "$KIT/skills-extras" | wc -l) skills avulsas + motionmaxxing$([ "$PLUGINS" = 0 ] && echo " + $(ls "$KIT/skills" | wc -l) do pstack")"
+if ! command -v graphify >/dev/null; then
+  command -v uv >/dev/null && uv tool install -q graphifyy && ok "graphify instalado (uv tool)" || aviso "graphify: rode 'uv tool install graphifyy'"
+fi
 
 # ---------- plugins ----------
 if [ "$PLUGINS" = 1 ] && command -v claude >/dev/null; then
-  marketplaces=(gabrielhom/claude-discord-presence)
+  marketplaces=($(jq -r '.extraKnownMarketplaces[].source.repo // empty' <<<"$novo"))
   for m in "${marketplaces[@]}"; do
     claude plugin marketplace add "$m" >/dev/null 2>&1 && ok "marketplace $m" || aviso "marketplace $m (já existe ou falhou)"
   done
-  for p in $(jq -r '.enabledPlugins | keys[]' <<<"$novo"); do
+  for p in $(jq -r '.enabledPlugins | to_entries[] | select(.value) | .key' <<<"$novo"); do
     claude plugin install "$p" -s user >/dev/null 2>&1 && ok "plugin $p" || aviso "plugin $p: rode 'claude plugin install $p' manualmente"
   done
 else
