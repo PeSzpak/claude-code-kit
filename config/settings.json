@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "opus",
+  "language": "português",
+  "theme": "dark",
+  "tui": "fullscreen",
+  "editorMode": "normal",
+  "switchModelsOnFlag": true,
+  "enableWorkflows": true,
+  "feedbackDrafts": "notify",
+
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "includeCoAuthoredBy": false,
+
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "__HOME__/.claude/hooks/bloquear-coautoria.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "AskUserQuestion|ExitPlanMode",
+        "hooks": [
+          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh esperando", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "__HOME__/.claude/semaforo/abrir.sh", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh pensando", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh pensando", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh esperando", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh pronto", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh erro", "timeout": 10, "async": true }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh offline", "timeout": 10, "async": true }
+        ]
+      }
+    ]
+  },
+
+  "enabledPlugins": {
+    "superpowers@anthropic-plugin-directory": true,
+    "skill-creator@anthropic-plugin-directory": true,
+    "frontend-design@anthropic-plugin-directory": true,
+    "code-review-anthropics@anthropic-plugin-directory": true,
+    "github@anthropic-plugin-directory": true,
+    "code-simplifier@anthropic-plugin-directory": true,
+    "claude-md-management@anthropic-plugin-directory": true,
+    "claude-code-setup@anthropic-plugin-directory": true,
+    "sentry@anthropic-plugin-directory": true,
+    "claude-discord-presence@claude-discord-presence": true
+  },
+  "extraKnownMarketplaces": {
+    "claude-discord-presence": {
+      "source": { "source": "github", "repo": "gabrielhom/claude-discord-presence" }
+    }
+  },
+  "pluginConfigs": {
+    "cc-plugin-agents-md@builtin": {
+      "options": { "instructionFiles": "claude-md-and-agents-md" }
+    }
+  },
+
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(ssh *prod*)",
+      "Bash(docker * --env *prod*)"
+    ]
+  }
+}
