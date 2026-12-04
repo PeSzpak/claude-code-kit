@@ -2,21 +2,28 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "model": "opus",
   "language": "português",
-  "theme": "dark",
+  "theme": "custom:bruce-wayne",
   "tui": "fullscreen",
   "editorMode": "normal",
   "switchModelsOnFlag": true,
   "enableWorkflows": true,
   "feedbackDrafts": "notify",
-
   "attribution": {
     "commit": "",
     "pr": ""
   },
   "includeCoAuthoredBy": false,
-
   "hooks": {
     "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rtk hook claude"
+          }
+        ]
+      },
       {
         "matcher": "Bash",
         "hooks": [
@@ -30,89 +37,244 @@
       {
         "matcher": "AskUserQuestion|ExitPlanMode",
         "hooks": [
-          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh esperando", "timeout": 10, "async": true }
+          {
+            "type": "command",
+            "command": "__HOME__/.claude/semaforo/estado.sh esperando",
+            "timeout": 10,
+            "async": true
+          }
         ]
       }
     ],
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "__HOME__/.claude/semaforo/abrir.sh", "timeout": 10, "async": true }
+          {
+            "type": "command",
+            "command": "__HOME__/.claude/semaforo/abrir.sh",
+            "timeout": 10,
+            "async": true
+          }
         ]
       }
     ],
     "UserPromptSubmit": [
       {
         "hooks": [
-          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh pensando", "timeout": 10, "async": true }
+          {
+            "type": "command",
+            "command": "__HOME__/.claude/semaforo/estado.sh pensando",
+            "timeout": 10,
+            "async": true
+          }
         ]
       }
     ],
     "PostToolUse": [
       {
         "hooks": [
-          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh pensando", "timeout": 10, "async": true }
+          {
+            "type": "command",
+            "command": "__HOME__/.claude/semaforo/estado.sh pensando",
+            "timeout": 10,
+            "async": true
+          }
         ]
       }
     ],
     "Notification": [
       {
         "hooks": [
-          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh esperando", "timeout": 10, "async": true }
+          {
+            "type": "command",
+            "command": "__HOME__/.claude/semaforo/estado.sh esperando",
+            "timeout": 10,
+            "async": true
+          }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh pronto", "timeout": 10, "async": true }
+          {
+            "type": "command",
+            "command": "__HOME__/.claude/semaforo/estado.sh pronto",
+            "timeout": 10,
+            "async": true
+          }
         ]
       }
     ],
     "StopFailure": [
       {
         "hooks": [
-          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh erro", "timeout": 10, "async": true }
+          {
+            "type": "command",
+            "command": "__HOME__/.claude/semaforo/estado.sh erro",
+            "timeout": 10,
+            "async": true
+          }
         ]
       }
     ],
     "SessionEnd": [
       {
         "hooks": [
-          { "type": "command", "command": "__HOME__/.claude/semaforo/estado.sh offline", "timeout": 10, "async": true }
+          {
+            "type": "command",
+            "command": "__HOME__/.claude/semaforo/estado.sh offline",
+            "timeout": 10,
+            "async": true
+          }
         ]
       }
     ]
   },
-
   "enabledPlugins": {
     "superpowers@anthropic-plugin-directory": true,
-    "skill-creator@anthropic-plugin-directory": true,
-    "frontend-design@anthropic-plugin-directory": true,
     "code-review-anthropics@anthropic-plugin-directory": true,
-    "github@anthropic-plugin-directory": true,
+    "skill-creator@anthropic-plugin-directory": true,
     "code-simplifier@anthropic-plugin-directory": true,
     "claude-md-management@anthropic-plugin-directory": true,
+    "security-guidance@anthropic-plugin-directory": true,
     "claude-code-setup@anthropic-plugin-directory": true,
+    "pstack@pstack-claude": true,
+    "vercel@anthropic-plugin-directory": true,
+    "artist-portfolio@anthropic-plugin-directory": true,
+    "cloudflare@claude-plugins-official": true,
+    "semaforo@semaforo": true,
+    "superpowers@superpowers-marketplace": true,
+    "find-skills@easier-life-skills": true,
+    "brainstorm@easier-life-skills": true,
+    "docs@easier-life-skills": true,
+    "code-audit@easier-life-skills": true,
+    "security-review@easier-life-skills": true,
+    "ponytail@ponytail": true,
+    "railway@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "site-audit@easier-life-skills": true,
+    "dependency-audit@easier-life-skills": true,
+    "warp@claude-code-warp": true,
+    "brag@brag": true,
+    "swift-lsp@claude-plugins-official": true,
+    "github@anthropic-plugin-directory": true,
     "sentry@anthropic-plugin-directory": true,
-    "claude-discord-presence@claude-discord-presence": true
+    "claude-discord-presence@claude-discord-presence": true,
+    "frontend-design@anthropic-plugin-directory": true
   },
   "extraKnownMarketplaces": {
+    "pstack-claude": {
+      "source": {
+        "source": "github",
+        "repo": "michael-denyer/pstack-claude"
+      }
+    },
+    "semaforo": {
+      "source": {
+        "source": "github",
+        "repo": "PeSzpak/claude-semaforo"
+      }
+    },
+    "superpowers-marketplace": {
+      "source": {
+        "source": "github",
+        "repo": "obra/superpowers-marketplace"
+      }
+    },
+    "easier-life-skills": {
+      "source": {
+        "source": "github",
+        "repo": "dan323/easier-life-skills"
+      }
+    },
+    "anthropic-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills"
+      }
+    },
+    "mattpocock": {
+      "source": {
+        "source": "github",
+        "repo": "mattpocock/skills"
+      }
+    },
+    "marketingskills": {
+      "source": {
+        "source": "github",
+        "repo": "coreyhaines31/marketingskills"
+      }
+    },
+    "addy-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "addyosmani/agent-skills"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "taste-skill": {
+      "source": {
+        "source": "github",
+        "repo": "leonxlnx/taste-skill"
+      }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "claude-code-warp": {
+      "source": {
+        "source": "github",
+        "repo": "warpdotdev/claude-code-warp"
+      }
+    },
+    "brag": {
+      "source": {
+        "source": "github",
+        "repo": "latent-spaces/brag"
+      }
+    },
     "claude-discord-presence": {
-      "source": { "source": "github", "repo": "gabrielhom/claude-discord-presence" }
+      "source": {
+        "source": "github",
+        "repo": "gabrielhom/claude-discord-presence"
+      }
     }
   },
   "pluginConfigs": {
     "cc-plugin-agents-md@builtin": {
-      "options": { "instructionFiles": "claude-md-and-agents-md" }
+      "options": {
+        "instructionFiles": "claude-md-and-agents-md"
+      }
+    },
+    "ponytail@ponytail": {
+      "options": {
+        "ledger": false,
+        "sendNames": true
+      }
     }
   },
-
   "autoMode": {
     "soft_deny": [
       "$defaults",
       "Bash(ssh *prod*)",
       "Bash(docker * --env *prod*)"
     ]
+  },
+  "env": {
+    "ENABLE_TOOL_SEARCH": "auto"
+  },
+  "agentPushNotifEnabled": true,
+  "statusLine": {
+    "type": "command",
+    "command": "bash __HOME__/.claude/statusline-command.sh"
   }
 }
