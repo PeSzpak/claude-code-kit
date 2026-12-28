@@ -87,13 +87,13 @@ if command -v rtk >/dev/null && ! grep -qs '@RTK.md' "$CLAUDE_DIR/CLAUDE.md"; th
   { echo '@RTK.md'; echo; cat "$CLAUDE_DIR/CLAUDE.md" 2>/dev/null; } > "$CLAUDE_DIR/CLAUDE.md.tmp" && mv "$CLAUDE_DIR/CLAUDE.md.tmp" "$CLAUDE_DIR/CLAUDE.md"
   ok "RTK.md importado no CLAUDE.md"
 fi
-if [ -f "$CLAUDE_DIR/CLAUDE.md" ] && grep -q 'Esforço proporcional' "$CLAUDE_DIR/CLAUDE.md"; then
-  ok "CLAUDE.md já tem as regras do kit"
-else
-  guardar "$CLAUDE_DIR/CLAUDE.md"
-  { [ -s "$CLAUDE_DIR/CLAUDE.md" ] && echo; cat "$KIT/config/CLAUDE.md"; } >> "$CLAUDE_DIR/CLAUDE.md"
-  ok "CLAUDE.md global com regras pessoais"
-fi
+# o bloco do kit vai de "# Instruções globais" até o fim: é trocado inteiro, o que vem antes fica
+guardar "$CLAUDE_DIR/CLAUDE.md"
+antes=$(sed '/^# Instruções globais/,$d' "$CLAUDE_DIR/CLAUDE.md" 2>/dev/null || true)
+kit=$(cat "$KIT/config/CLAUDE.md")
+grep -q '^# graphify' <<<"$antes" && kit=$(sed '/^# graphify/,/^When the user types/d' <<<"$kit")
+{ [ -n "$antes" ] && printf '%s\n\n' "$antes"; printf '%s\n' "$kit"; } > "$CLAUDE_DIR/CLAUDE.md"
+ok "CLAUDE.md global com as regras do kit"
 
 # ---------- skills ----------
 # pstack vem pelo plugin pstack@pstack-claude; a cópia em skills/ só entra sem plugins (evita skill duplicada).
