@@ -114,6 +114,14 @@ if ! command -v graphify >/dev/null; then
   command -v uv >/dev/null && uv tool install -q graphifyy && ok "graphify instalado (uv tool)" || aviso "graphify: rode 'uv tool install graphifyy'"
 fi
 
+# ---------- MCPs de usuário (config/mcp.json; só URLs públicas, sem credencial) ----------
+if command -v claude >/dev/null; then
+  for m in $(jq -r 'keys[]' "$KIT/config/mcp.json"); do
+    claude mcp get "$m" >/dev/null 2>&1 && continue
+    claude mcp add-json -s user "$m" "$(jq -c --arg m "$m" '.[$m]' "$KIT/config/mcp.json")" >/dev/null 2>&1 && ok "MCP $m" || aviso "MCP $m: falhou"
+  done
+fi
+
 # ---------- plugins ----------
 if [ "$PLUGINS" = 1 ] && command -v claude >/dev/null; then
   marketplaces=($(jq -r '.extraKnownMarketplaces[].source.repo // empty' <<<"$novo"))

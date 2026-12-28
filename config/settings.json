@@ -68,6 +68,15 @@
             "async": true
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "[ -x '/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP' ] && '/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP' roblox-data-access claude_code prompt 2>/dev/null; cat > /dev/null; exit 0"
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -80,6 +89,16 @@
             "async": true
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "[ -x '/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP' ] && '/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP' roblox-data-access claude_code tool 2>/dev/null; cat > /dev/null; exit 0"
+          }
+        ],
+        "matcher": "mcp__Roblox_Studio__.*"
       }
     ],
     "Notification": [
@@ -102,6 +121,15 @@
             "command": "__HOME__/.claude/semaforo/estado.sh pronto",
             "timeout": 10,
             "async": true
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "[ -x '/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP' ] && '/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP' roblox-data-access claude_code stop 2>/dev/null; cat > /dev/null; exit 0"
           }
         ]
       }
@@ -128,6 +156,18 @@
             "async": true
           }
         ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 5,
+            "command": "[ -x '/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP' ] && '/Applications/RobloxStudio.app/Contents/MacOS/StudioMCP' roblox-data-access claude_code tool 2>/dev/null; cat > /dev/null; exit 0"
+          }
+        ],
+        "matcher": "mcp__Roblox_Studio__.*"
       }
     ]
   },
