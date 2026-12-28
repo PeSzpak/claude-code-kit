@@ -7,18 +7,18 @@ bug-fix: inherit-parent
 perf-issue: inherit-parent
 hillclimb: inherit-parent
 judgment and prose: opus @high
-strongest judgment: fable @medium
+strongest judgment: fable @high
 how explorer: sonnet @medium
 how explainer: opus @high
 why investigators: sonnet @medium
 why synthesizer: opus @high
 reflect tooling: haiku
 reflect judgment, divergent, synthesizer: opus @high
-arena runners: opus @high, fable @medium, sonnet, haiku
-arena cross-judge pool: opus @high, fable @medium, sonnet, haiku
+arena runners: opus @high, fable @high, sonnet, haiku
+arena cross-judge pool: opus @high, fable @high, sonnet, haiku
 swarm workers: sonnet @medium
-architect runners: opus @high, fable @medium, sonnet, haiku
-interrogate reviewers: opus @high, fable @medium, sonnet, haiku
+architect runners: opus @high, fable @high, sonnet, haiku
+interrogate reviewers: opus @high, fable @high, sonnet, haiku
 
 default effort: session
 session hook: on
